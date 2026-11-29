@@ -19,6 +19,7 @@ std::string lowercase(std::string_view token)
     return result;
 }
 
+// Converte o argumento inteiro e verifica se está na faixa permitida.
 template <typename Number>
 bool parseNumber(std::string_view token, Number minimum, Number& number)
 {

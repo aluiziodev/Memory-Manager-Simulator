@@ -7,13 +7,14 @@
 
 namespace memsim {
 
+// Cria um único buraco e reinicia os IDs e o ponteiro do Next Fit.
 StepResult MemoryManager::init(int size)
 {
     StepResult result;
     result.next_pointer_before = next_pointer;
     result.next_pointer_after = next_pointer;
 
-    if (size <= 0) {   // Verifica se o tamanho é inválido.
+    if (size <= 0) {
         result.error = OperationError{ErrorCode::InvalidSize, std::nullopt};
         return result;
     }
@@ -22,31 +23,31 @@ StepResult MemoryManager::init(int size)
     std::vector<Block> initial_blocks{{0, size, 0}};
     blocks.swap(initial_blocks);
     capacity = size;
-    next_pointer = 0;   // Reinicia o ponteiro de alocação.
+    next_pointer = 0;
     last_issued_id = 0;
     result.next_pointer_after = next_pointer;
 
-    // Com as asserções habilitadas, um estado inválido interrompe a execução.
     assert(hasValidState());
     return result;
 }
 
+// Escolhe um buraco pelo algoritmo solicitado e reserva o bloco no início dele.
 StepResult MemoryManager::alloc(int size, FitAlg algorithm)
 {
     StepResult result;
     result.next_pointer_before = next_pointer;
     result.next_pointer_after = next_pointer;
 
-    if (!isInitialized()) { // Erro: memória não inicializada.
+    if (!isInitialized()) {
         result.error = OperationError{ErrorCode::NotInitialized, std::nullopt};
         return result;
     }
-    if (size <= 0) {    // Erro: tamanho inválido.
+    if (size <= 0) {
         result.error = OperationError{ErrorCode::InvalidSize, std::nullopt};
         return result;
     }
     if (algorithm != FitAlg::First && algorithm != FitAlg::Best && algorithm != FitAlg::Worst 
-        && algorithm != FitAlg::Next) { // Só admite os 4 válidos.
+        && algorithm != FitAlg::Next) {
         result.error = OperationError{ErrorCode::UnsupportedAlgorithm, std::nullopt};
         return result;
     }
@@ -123,6 +124,7 @@ StepResult MemoryManager::alloc(int size, FitAlg algorithm)
     return result;
 }
 
+// Reúne o espaço livre em um só intervalo e registra os blocos deslocados.
 StepResult MemoryManager::defrag(DefragOption option)
 {
     StepResult result;
@@ -207,6 +209,7 @@ StepResult MemoryManager::defrag(DefragOption option)
     return result;
 }
 
+// Calcula ocupação, espaço livre e fragmentação a partir dos blocos atuais.
 StatsResult MemoryManager::getStats() const
 {
     if (!isInitialized()) {
@@ -227,6 +230,7 @@ StatsResult MemoryManager::getStats() const
     return stats;
 }
 
+// Localiza o bloco ativo pelo ID e libera seu espaço.
 StepResult MemoryManager::freeId(std::uint64_t id)
 {
     const auto block = std::find_if(blocks.begin(), blocks.end(), [id](const Block& candidate) {
@@ -235,6 +239,7 @@ StepResult MemoryManager::freeId(std::uint64_t id)
     return releaseBlock(block, ErrorCode::UnknownBlockId);
 }
 
+// Aceita apenas o endereço inicial de um bloco ativo.
 StepResult MemoryManager::freeAddr(int addr)
 {
     const auto block = std::lower_bound(blocks.begin(), blocks.end(), addr,
@@ -247,6 +252,7 @@ StepResult MemoryManager::freeAddr(int addr)
     return releaseBlock(block, ErrorCode::InvalidBlockStart);
 }
 
+// Transforma o bloco liberado e seus vizinhos livres em um único buraco.
 StepResult MemoryManager::releaseBlock(std::vector<Block>::iterator block, ErrorCode missing_block_error)
 {
     StepResult result;

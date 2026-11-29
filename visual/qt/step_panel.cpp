@@ -6,7 +6,7 @@
 namespace memsim::visual {
 namespace {
 
-// Mostra um erro de operação (Caso haja)
+// Formata a mensagem de erro exibida no painel.
 QString errorText(const OperationError& error)
 {
     switch (error.code) {
@@ -32,7 +32,7 @@ QString blockText(const Block& block)
     return QStringLiteral("@%1 +%2 B").arg(block.start).arg(block.size);
 }
 
-// traz infos do resultado de um passo
+// Resume a busca, as mudanças nos blocos e o avanço do ponteiro.
 QString describe(const StepResult& result)
 {
     QStringList details;
@@ -83,7 +83,7 @@ StepPanel::StepPanel(QWidget* parent) : QGroupBox(QStringLiteral("Passo atual"),
     layout->addWidget(details_);
 }
 
-// Atualiza o painel
+// Exibe o comando, as estatísticas e os detalhes do passo selecionado.
 void StepPanel::setSession(const Session& session)
 {
     const auto* result = session.currentResult();

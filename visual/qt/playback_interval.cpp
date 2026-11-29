@@ -7,7 +7,6 @@
 
 namespace memsim::visual {
 
-// Convertea entrada de segundos em uma reprodução em milissegundos.
 std::optional<int> parseInterval(const QString& seconds)
 {
     static const QRegularExpression syntax(QStringLiteral("^[0-9]+(?:[,.][0-9]+)?$"));

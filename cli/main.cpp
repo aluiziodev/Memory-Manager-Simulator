@@ -9,6 +9,7 @@
 #include <unistd.h>
 #endif
 
+// Lê comandos até o fim da entrada e exibe o prompt apenas no terminal interativo.
 int main()
 {
 #ifdef _WIN32
