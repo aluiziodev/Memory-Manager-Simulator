@@ -4,6 +4,7 @@
 
 #include <cstdlib>
 
+// Abre a janela do simulador ou executa o teste solicitado pela linha de comando.
 int main(int argc, char* argv[])
 {
     QApplication app(argc, argv);

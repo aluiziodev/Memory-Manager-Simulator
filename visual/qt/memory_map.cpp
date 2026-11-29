@@ -20,6 +20,7 @@ MemoryMap::MemoryMap(QWidget* parent) : QWidget(parent)
     setMinimumWidth(320);
 }
 
+// Copia as regiões e o ponteiro da sessão para redesenhar o mapa.
 void MemoryMap::setMemory(const MemoryManager& memory)
 {
     capacity_ = memory.getCapacity();
@@ -28,6 +29,7 @@ void MemoryMap::setMemory(const MemoryManager& memory)
     update();
 }
 
+// Atualiza os destaques da operação exibida.
 void MemoryMap::setStepResult(const StepResult* result)
 {
     result_ = result ? std::optional<StepResult>(*result) : std::nullopt;
@@ -37,10 +39,11 @@ void MemoryMap::setStepResult(const StepResult* result)
 QColor MemoryMap::colorForId(std::uint64_t id)
 {
     if (id == 0) return QColor(220, 225, 230);
-    // A cor do bloco depende do ID 
+    // O ID mantém a cor do bloco mesmo após a compactação.
     return QColor::fromHsv(static_cast<int>((id * 137u) % 360u), 125, 205);
 }
 
+// Converte a coordenada horizontal em endereço e localiza o bloco correspondente.
 const Block* MemoryMap::blockAt(int x) const noexcept
 {
     const int usable = width() - 2 * margin;
@@ -52,6 +55,7 @@ const Block* MemoryMap::blockAt(int x) const noexcept
     return it == blocks_.end() ? nullptr : &*it;
 }
 
+// Desenha os intervalos em escala e marca a posição do ponteiro do Next Fit.
 void MemoryMap::paintEvent(QPaintEvent*)
 {
     QPainter painter(this);
@@ -85,7 +89,7 @@ void MemoryMap::paintEvent(QPaintEvent*)
     painter.setPen(QColor(48, 54, 60));
     painter.drawRect(QRect(margin, top, usable, barHeight));
     
-    // Desenhar contornos de blocos especiais (escolhido, alocado, liberado,movido).
+    // Os contornos indicam as regiões envolvidas no passo atual.
     const auto outline = [&](const Block& block, const QColor& color, int inset) {
         const qreal left = margin + static_cast<qreal>(block.start) * usable / capacity_;
         const qreal right = margin + static_cast<qreal>(block.getEnd()) * usable / capacity_;
@@ -121,6 +125,7 @@ void MemoryMap::paintEvent(QPaintEvent*)
     }
 }
 
+// Mostra ID, endereço e tamanho ao passar o mouse sobre uma região.
 bool MemoryMap::event(QEvent* event)
 {
     if (event->type() == QEvent::ToolTip) {

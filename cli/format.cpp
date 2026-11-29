@@ -9,6 +9,7 @@
 namespace memsim::cli {
 namespace {
 
+// Escreve em partes para limitar a memória usada por mapas grandes.
 void repeat(std::ostream& output, char symbol, std::int64_t count)
 {
     std::array<char, 1024> chunk;
@@ -20,6 +21,7 @@ void repeat(std::ostream& output, char symbol, std::int64_t count)
     }
 }
 
+// Formata as métricas com duas casas decimais no percentual de uso.
 void writeStats(std::ostream& output, const Stats& stats)
 {
     std::ostringstream text;
@@ -33,6 +35,7 @@ void writeStats(std::ostream& output, const Stats& stats)
     output << text.str();
 }
 
+// Emite um caractere por byte. Na linha de IDs, usa o último dígito de cada ID.
 void writeMapRow(std::ostream& output, const std::vector<Block>& blocks, bool show_ids)
 {
     output << '[';
@@ -43,6 +46,7 @@ void writeMapRow(std::ostream& output, const std::vector<Block>& blocks, bool sh
     output << "]\n";
 }
 
+// Monta a saída de show com mapa, blocos ativos e estatísticas.
 void writeView(std::ostream& output, const script::MemoryView& view)
 {
     const auto border_width = static_cast<std::int64_t>(view.stats.capacity) + 2;
@@ -70,6 +74,7 @@ void writeView(std::ostream& output, const script::MemoryView& view)
     writeStats(output, view.stats);
 }
 
+// Traduz o erro do núcleo e inclui os tamanhos relevantes quando falta espaço.
 void writeError(std::ostream& output, const OperationError& error)
 {
     output << "Erro: ";

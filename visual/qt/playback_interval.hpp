@@ -7,7 +7,7 @@
 
 namespace memsim::visual {
 
-// Aceita ponto ou até vírgula; devolve milissegundos inteiros entre 1 e INT_MAX.
+// Converte segundos com ponto ou vírgula em um intervalo de 1 a INT_MAX milissegundos.
 std::optional<int> parseInterval(const QString& seconds);
 
 } 
