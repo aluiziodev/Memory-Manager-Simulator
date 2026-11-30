@@ -1,3 +1,5 @@
+// Responsável pela janela principal e pelas ações da simulação visual.
+
 #include "window.hpp"
 #include "memory_map.hpp"
 #include "playback_interval.hpp"
@@ -22,7 +24,7 @@
 
 namespace memsim::visual {
 
-// Monta a janela e conecta os controles à sessão e ao temporizador.
+// Cria os controles e conecta suas ações à sessão e ao temporizador.
 Window::Window()
 {
     setWindowTitle(QStringLiteral("Simulador de gerência de memória"));
@@ -152,6 +154,7 @@ void Window::refresh()
 
 void Window::pause()
 {
+    // Parar o timer também desativa o botão até a próxima reprodução.
     timer_->stop();
     pause_->setEnabled(false);
 }
@@ -200,4 +203,4 @@ bool Window::runPlaybackTest(const QString& path)
 }
 
 
-} // namespace memsim::visual
+}

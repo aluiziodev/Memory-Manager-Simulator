@@ -1,5 +1,6 @@
-#include "playback_interval.hpp"
+// Valida os segundos informados e converte o valor para o temporizador do Qt.
 
+#include "playback_interval.hpp"
 #include <QRegularExpression>
 
 #include <cmath>
@@ -24,4 +25,4 @@ std::optional<int> parseInterval(const QString& seconds)
     return static_cast<int>(std::llround(milliseconds));
 }
 
-} // namespace memsim::visual
+} 

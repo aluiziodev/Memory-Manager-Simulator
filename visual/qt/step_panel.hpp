@@ -1,3 +1,4 @@
+// Declara o painel com o comando, o resultado e as estatísticas do passo.
 #ifndef MEMSIM_VISUAL_QT_STEP_PANEL_HPP
 #define MEMSIM_VISUAL_QT_STEP_PANEL_HPP
 
@@ -21,6 +22,6 @@ private:
     QLabel* details_;
 };
 
-} // namespace memsim::visual
+}
 
 #endif

@@ -1,3 +1,5 @@
+// Guarda o roteiro e os estados para avançar, voltar e reiniciar a simulação visual.
+
 #ifndef MEMSIM_VISUAL_SESSION_HPP
 #define MEMSIM_VISUAL_SESSION_HPP
 
