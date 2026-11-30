@@ -1,3 +1,5 @@
+// Implementa o histórico de execução usado pelos controles da interface.
+
 #include "session.hpp"
 
 #include <utility>
@@ -51,4 +53,4 @@ const script::CommandResult* Session::currentResult() const noexcept
     return canBack() ? &*history_.back().result : nullptr;
 }
 
-} // namespace memsim::visual
+}

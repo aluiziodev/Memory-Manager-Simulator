@@ -1,3 +1,5 @@
+// Declara a janela principal e os controles da simulação visual em Qt.
+
 #ifndef MEMSIM_VISUAL_QT_WINDOW_HPP
 #define MEMSIM_VISUAL_QT_WINDOW_HPP
 
@@ -44,6 +46,6 @@ private:
     QTimer* timer_;
 };
 
-} // namespace memsim::visual
+}
 
 #endif

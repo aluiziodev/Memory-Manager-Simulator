@@ -1,3 +1,5 @@
+// Desenho da memória e os destaques das operações.
+
 #ifndef MEMSIM_VISUAL_QT_MEMORY_MAP_HPP
 #define MEMSIM_VISUAL_QT_MEMORY_MAP_HPP
 
@@ -27,6 +29,6 @@ private:
     std::optional<StepResult> result_;
 };
 
-} // namespace memsim::visual
+} 
 
 #endif

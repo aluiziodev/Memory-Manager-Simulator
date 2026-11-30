@@ -1,5 +1,6 @@
-#include "step_panel.hpp"
+// Junta a formatação e a exibição dos detalhes do passo atual.
 
+#include "step_panel.hpp"
 #include <QLabel>
 #include <QVBoxLayout>
 
@@ -61,7 +62,7 @@ QString describe(const StepResult& result)
 }
 }
 
-// Painel de informações do passo atual, tendo o comando, resultado e as estatísticas.
+// Cria o painel que mostra comando, resultado e estatísticas do passo.
 StepPanel::StepPanel(QWidget* parent) : QGroupBox(QStringLiteral("Passo atual"), parent)
 {
     auto* layout = new QVBoxLayout(this);
@@ -120,4 +121,4 @@ void StepPanel::setSession(const Session& session)
     details_->setText(details);
 }
 
-} // namespace memsim::visual
+} 
