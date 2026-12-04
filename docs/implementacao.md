@@ -22,6 +22,8 @@ Next Fit inicia a busca no primeiro buraco cujo fim é estritamente maior que o 
 
 `defrag INIT` cola os blocos no fim, deixando o buraco no início; `END` cola os blocos no início; `OPT` avalia cada corte `k`, com os `k` primeiros blocos no início e os demais no fim. O custo é a soma dos tamanhos dos blocos cujo endereço inicial mudou. Prefixos e sufixos de custo permitem avaliar todos os cortes em tempo linear; em empate, vence o maior `k`. Os três modos preservam a ordem relativa e os IDs e zeram o ponteiro. O resultado registra origem, destino e tamanho de cada bloco movido, além dos bytes deslocados.
 
+No roteiro de 24 bytes, liberar os IDs 2 e 4 deixa dois buracos de 2 B, um de cada lado do ID 3. O `defrag opt` move apenas o ID 3 de `@6` para `@4`. Como o bloco tem 4 B, o custo é **4 B movidos**, embora seu início mude apenas dois endereços. Os IDs 1 e 5 permanecem no lugar e sobra um único buraco de 4 B em `@8`. [Roteiro de compactação](../examples/defrag.cmd)
+
 ## Comandos, erros e apresentação
 
 O parser aceita comandos e opções sem distinção entre maiúsculas e minúsculas, espaços externos e arquivos CRLF. Ignora linhas vazias e comentários iniciados por `#`. Valida quantidade de argumentos, opções e faixa numérica antes de criar um comando. No roteiro visual, `show` e `stats` são analisados sintaticamente e depois omitidos; o primeiro passo executável precisa ser `init`. Erros de sintaxe impedem a troca do arquivo carregado. Erros de execução contam como passos, mostram a mensagem e preservam o estado.
@@ -36,7 +38,7 @@ O parser aceita comandos e opções sem distinção entre maiúsculas e minúscu
 
 ## Build e verificação
 
-O Qt é opcional no CMake: `MEMSIM_BUILD_VISUAL=OFF` compila CLI, núcleo e testes sem Qt. No Windows com MinGW, o build copia as DLLs do compilador para junto dos executáveis. Com Qt ligado, `windeployqt` copia as bibliotecas e plugins da interface, inclusive o plugin `offscreen` usado pelos testes. No Linux, `scripts/build-linux.sh` usa o Qt do sistema e executa os mesmos testes; `.github/workflows/linux.yml` repete esse processo no Ubuntu 24.04 após o envio das alterações ao repositório.
+O Qt é opcional no CMake: `MEMSIM_BUILD_VISUAL=OFF` compila CLI, núcleo e testes sem Qt. No Windows com MinGW, o build copia as DLLs do compilador para junto dos executáveis. Com Qt ligado, `windeployqt` copia as bibliotecas e plugins da interface, inclusive o plugin `offscreen` usado pelos testes. No Linux, `scripts/build-qt.sh` usa o Qt do sistema e executa os mesmos testes; `.github/workflows/linux.yml` repete esse processo no Ubuntu 24.04 em eventos de push e pull request no repositório de desenvolvimento.
 
 Os testes reproduzem a sessão de 64 bytes, a tabela Next Fit de 32 bytes, a divergência dos quatro algoritmos, os três modos de compactação e a falha por fragmentação. Uma referência independente que modela cada byte compara 16 mil operações determinísticas com o núcleo. Testes da interface verificam carga de roteiro, histórico, mapa, painel, intervalo, pausa e estados finais dos exemplos nos modos CLI e visual.
 

@@ -1,3 +1,5 @@
+// Conversão do intervalo de reprodução digitado na interface.
+
 #ifndef MEMSIM_VISUAL_QT_PLAYBACK_INTERVAL_HPP
 #define MEMSIM_VISUAL_QT_PLAYBACK_INTERVAL_HPP
 
@@ -7,7 +9,7 @@
 
 namespace memsim::visual {
 
-// Aceita ponto ou até vírgula; devolve milissegundos inteiros entre 1 e INT_MAX.
+// Converte segundos com ponto ou vírgula em um intervalo em milissegundos.
 std::optional<int> parseInterval(const QString& seconds);
 
 } 

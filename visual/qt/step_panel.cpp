@@ -1,12 +1,13 @@
-#include "step_panel.hpp"
+// Junta a formatação e a exibição dos detalhes do passo atual.
 
+#include "step_panel.hpp"
 #include <QLabel>
 #include <QVBoxLayout>
 
 namespace memsim::visual {
 namespace {
 
-// Mostra um erro de operação (Caso haja)
+// Formata a mensagem de erro exibida no painel.
 QString errorText(const OperationError& error)
 {
     switch (error.code) {
@@ -32,7 +33,7 @@ QString blockText(const Block& block)
     return QStringLiteral("@%1 +%2 B").arg(block.start).arg(block.size);
 }
 
-// traz infos do resultado de um passo
+// Resume a busca, as mudanças nos blocos e o avanço do ponteiro.
 QString describe(const StepResult& result)
 {
     QStringList details;
@@ -61,7 +62,7 @@ QString describe(const StepResult& result)
 }
 }
 
-// Painel de informações do passo atual, tendo o comando, resultado e as estatísticas.
+// Cria o painel que mostra comando, resultado e estatísticas do passo.
 StepPanel::StepPanel(QWidget* parent) : QGroupBox(QStringLiteral("Passo atual"), parent)
 {
     auto* layout = new QVBoxLayout(this);
@@ -83,7 +84,7 @@ StepPanel::StepPanel(QWidget* parent) : QGroupBox(QStringLiteral("Passo atual"),
     layout->addWidget(details_);
 }
 
-// Atualiza o painel
+// Exibe o comando, as estatísticas e os detalhes do passo selecionado.
 void StepPanel::setSession(const Session& session)
 {
     const auto* result = session.currentResult();
@@ -120,4 +121,4 @@ void StepPanel::setSession(const Session& session)
     details_->setText(details);
 }
 
-} // namespace memsim::visual
+} 

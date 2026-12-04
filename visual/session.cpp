@@ -1,9 +1,12 @@
+// Implementa o histórico de execução usado pelos controles da interface.
+
 #include "session.hpp"
 
 #include <utility>
 
 namespace memsim::visual {
 
+// Valida o novo roteiro antes de substituir o histórico da sessão.
 Session::LoadResult Session::load(std::istream& input)
 {
     auto parsed = script::readVisualScript(input);
@@ -16,6 +19,7 @@ Session::LoadResult Session::load(std::istream& input)
     return std::monostate{};
 }
 
+// Executa o próximo comando em uma cópia da memória e guarda o resultado.
 bool Session::advance()
 {
     if (!canAdvance()) return false;
@@ -25,6 +29,7 @@ bool Session::advance()
     return true;
 }
 
+// Descarta o último passo e recupera a memória e o resultado anteriores.
 bool Session::back()
 {
     if (!canBack()) return false;
@@ -32,6 +37,7 @@ bool Session::back()
     return true;
 }
 
+// Volta ao estado anterior ao primeiro comando e mantém o roteiro carregado.
 void Session::restart()
 {
     history_.resize(1);
@@ -47,4 +53,4 @@ const script::CommandResult* Session::currentResult() const noexcept
     return canBack() ? &*history_.back().result : nullptr;
 }
 
-} // namespace memsim::visual
+}

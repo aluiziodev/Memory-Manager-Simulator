@@ -1,3 +1,5 @@
+// Responsável pela janela principal e pelas ações da simulação visual.
+
 #include "window.hpp"
 #include "memory_map.hpp"
 #include "playback_interval.hpp"
@@ -22,7 +24,7 @@
 
 namespace memsim::visual {
 
-//Cria a janela principal do simulador
+// Cria os controles e conecta suas ações à sessão e ao temporizador.
 Window::Window()
 {
     setWindowTitle(QStringLiteral("Simulador de gerência de memória"));
@@ -90,7 +92,7 @@ Window::Window()
     refresh();
 }
 
-//Carrega um roteiro
+// Abre o arquivo e troca o roteiro exibido após a validação.
 QString Window::loadScript(const QString& path)
 {
     QFile file(path);
@@ -111,7 +113,7 @@ QString Window::loadScript(const QString& path)
     return {};
 }
 
-// Atualiza a interface.
+// Sincroniza o mapa, a tabela e os controles com o passo atual.
 void Window::refresh()
 {
     map_->setMemory(session_.memory());
@@ -152,10 +154,12 @@ void Window::refresh()
 
 void Window::pause()
 {
+    // Parar o timer também desativa o botão até a próxima reprodução.
     timer_->stop();
     pause_->setEnabled(false);
 }
 
+// Valida o intervalo e inicia a reprodução a partir do passo atual.
 void Window::play()
 {
     const auto milliseconds = parseInterval(interval_->text());
@@ -169,6 +173,7 @@ void Window::play()
     refresh();
 }
 
+// Percorre o roteiro até o fim e verifica o retorno ao estado inicial.
 bool Window::runSmokeTest(const QString& path)
 {
     if (!loadScript(path).isEmpty() || !session_.canAdvance()) return false;
@@ -180,6 +185,7 @@ bool Window::runSmokeTest(const QString& path)
 }
 
 
+// Confere se reproduzir duas vezes mantém um único ritmo e se a pausa interrompe o avanço.
 bool Window::runPlaybackTest(const QString& path)
 {
     if (!loadScript(path).isEmpty()) return false;
@@ -197,4 +203,4 @@ bool Window::runPlaybackTest(const QString& path)
 }
 
 
-} // namespace memsim::visual
+}

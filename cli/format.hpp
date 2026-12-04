@@ -7,6 +7,7 @@
 
 namespace memsim::cli {
 
+// Escreve consultas, erros e relatórios de compactação na saída da CLI.
 void writeResult(std::ostream& output, const script::Command& command,
                  const script::CommandResult& result);
 
