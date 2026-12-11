@@ -1,96 +1,66 @@
-# Memory Manager Simulator
+# Simulador de alocação de memória em C
 
-Projeto em C++ para simulação da alocação de memória. A interface em Qt6 exibe blocos alocados, espaços livres e uma escala de endereços. O executável de linha de comando aceita comandos interativos e roteiros de texto.
+O executável `memsim` roda uma simulação duas vezes por rodada, com páginas normais e com Transparent Huge Pages (THP) do Linux. Ao concluir, imprime o tempo de cada modo em milissegundos e o ganho percentual em relação ao tempo normal.
 
-As classes, estruturas de dados, algoritmos e decisões de interface estão descritos em [Decisões de implementação](docs/implementacao.md).
-
-## Compilar a CLI e a interface gráfica
-
-Extraia o pacote em uma pasta nova e abra um terminal na pasta que contém `CMakeLists.txt`. O build com Qt gera **os dois executáveis** em `build-qt/`. Execute-os depois que a compilação e o CTest terminarem com sucesso. Na configuração completa, o resultado esperado é **20 testes aprovados**.
-
-### Linux (Ubuntu 22.04/24.04)
-
-Em um terminal Linux, instale o compilador, CMake, Ninja e Qt 6. O pacote `qt6-wayland` permite usar a janela diretamente em sessões Wayland.
+## Compilar e executar no Linux
 
 ```sh
-sudo apt update
-sudo apt install build-essential cmake ninja-build qt6-base-dev qt6-wayland
-bash scripts/build-qt.sh
-./build-qt/memsim-visual
+cmake -S . -B build-c -DCMAKE_BUILD_TYPE=Release
+cmake --build build-c
+./build-c/memsim
 ```
 
-O script configura o projeto com Ninja, compila e executa o CTest. Em uma cópia de desenvolvimento com `build-qt/` já configurada com outro gerador, use uma extração nova do pacote para evitar conflito de cache e executáveis antigos.
+Sem argumentos, o simulador começa com 64 MiB. Ele preenche a memória, libera blocos alternados por ID e endereço, tenta uma alocação que falha por fragmentação, reutiliza os espaços com First, Best, Worst e Next Fit e compacta os dados nos três modos.
 
-Se o Qt estiver em um prefixo personalizado, configure com `CMAKE_PREFIX_PATH=/caminho/do/qt bash scripts/build-qt.sh`. Em outras distribuições, instale os pacotes equivalentes de Qt 6 Widgets, compilador, CMake e Ninja.
-
-### Windows (PowerShell)
-
-Instale o [Qt pelo instalador oficial](https://doc.qt.io/qt-6/get-and-install-qt.html). Selecione **Qt 6.x → MinGW 64-bit** (com Qt Widgets) e, em **Developer and Designer Tools**, o **MinGW compatível com essa versão do Qt**, além de Ninja e CMake. Também é possível instalar [CMake separadamente](https://cmake.org/download/); use CMake 3.22 ou mais recente. Qt Creator é opcional: ele sozinho não instala Qt nem o compilador.
-
-Abra o PowerShell **na raiz do repositório** e rode os comandos para compilar e executar:
-
-```powershell
-$env:PATH = 'C:\Qt\Tools\mingw1310_64\bin;C:\Qt\6.10.1\mingw_64\bin;' + $env:PATH
-cmake -S . -B build-qt -G Ninja -DCMAKE_MAKE_PROGRAM=C:/Qt/Tools/Ninja/ninja.exe -DCMAKE_CXX_COMPILER=C:/Qt/Tools/mingw1310_64/bin/g++.exe -DCMAKE_PREFIX_PATH=C:/Qt/6.10.1/mingw_64 -DMEMSIM_BUILD_VISUAL=ON
-cmake --build build-qt
-ctest --test-dir build-qt --output-on-failure
-.\build-qt\memsim-visual.exe
-```
-
-Os caminhos acima correspondem ao Qt 6.10.1 com MinGW 13.1. Ajuste-os conforme a instalação. Após a compilação, o executável visual também pode ser aberto pelo Explorador de Arquivos na pasta `build-qt`, junto às DLLs e aos plugins copiados pelo build.
-
-## Executar a CLI
-
-No Linux, abra uma sessão interativa ou passe um dos roteiros pela entrada padrão:
+## Executar um roteiro do Trabalho 2
 
 ```sh
-./build-qt/memsim
+./build-c/memsim examples/defrag.cmd
+./build-c/memsim - < examples/next-fit.cmd
 ```
+
+Comece com `init <bytes>`. Um novo `init` reinicia a memória, os IDs e o cursor. Use `alloc <bytes> <first|best|worst|next>`, `freeid <id>`, `freeaddr <endereço>` e `defrag <init|end|opt>`. Os modos de compactação posicionam o espaço livre no início, no fim ou onde o total de bytes movidos é mínimo. Alocações sem espaço contíguo e liberações inválidas preservam o estado e o roteiro continua. As consultas `show` e `stats` entram na comparação dos resultados entre os modos.
+
+## Testar os cenários de examples2
+
+Na raiz do projeto, compile e confira o layout final esperado de cada roteiro (ID, endereço e tamanho dos blocos). Essa verificação funciona mesmo quando o kernel não disponibiliza THP.
 
 ```sh
-./build-qt/memsim < examples/next-fit.cmd
+cmake -S . -B build-c -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+cmake --build build-c
+ctest --test-dir build-c -R '^examples2[.]' --output-on-failure
 ```
 
-No Windows com o build Ninja acima, use o PowerShell:
+| Roteiros | O que verificar |
+| --- | --- |
+| `first.cmd`, `best.cmd`, `worst.cmd`, `next.cmd` | Diante dos mesmos buracos, o bloco de 7 bytes começa nos endereços 0, 16, 28 e 0, respectivamente. O Next Fit retorna ao início. |
+| `reinicio.cmd` | Um novo `init` reinicia os IDs. Após lotar e liberar a arena, o ID 2 ocupa os 16 bytes. |
+| `compactacao-init.cmd`, `compactacao-end.cmd`, `compactacao-opt.cmd` | Na mesma arena de 32 MiB, o novo bloco ocupa o endereço 0, 24 MiB ou 8 MiB, respectivamente. |
+| `fragmentacao-64m.cmd` | Um pedido de 32 MiB falha com dois buracos separados de 16 MiB e tem sucesso após a compactação. |
 
-```powershell
-.\build-qt\memsim.exe
-```
-
-```powershell
-Get-Content .\examples\next-fit.cmd | .\build-qt\memsim.exe
-```
-
-Na sessão interativa, digite um comando por linha. Experimente `init 32`, `alloc 8 next` e `show`. O mapa deve mostrar o ID 1 em @0, 8 B ocupados e 24 B livres. Encerre com Ctrl+D no Linux ou Ctrl+Z seguido de Enter no Windows. Ao executar o roteiro Next Fit completo por arquivo, espere 26 B ocupados, 6 B livres, dois buracos e uso de 81.25%.
-
-### Build opcional sem interface gráfica
-
-Para compilar apenas a CLI e os testes independentes de Qt, use um compilador C++17 e CMake 3.20 ou superior:
+Para **medir os tempos e o ganho** de um cenário, execute `./build-c/memsim examples2/fragmentacao-64m.cmd`. Para medir todos:
 
 ```sh
-cmake -S . -B build -DMEMSIM_BUILD_VISUAL=OFF
-cmake --build build --config Debug
-ctest --test-dir build -C Debug --output-on-failure
+for roteiro in examples2/*.cmd; do
+    echo "$roteiro"
+    ./build-c/memsim "$roteiro" || break
+done
 ```
 
-Essa configuração tem 11 testes. No Linux com Make ou Ninja, execute `./build/memsim`. No Windows, use `.\build\Debug\memsim.exe` com Visual Studio ou `.\build\memsim.exe` com Ninja de configuração única.
+Use os roteiros de 32 e 64 MiB para discutir desempenho. Nos roteiros de poucos bytes, pequenas variações no tempo medido produzem grandes diferenças percentuais.
 
-## Referência dos comandos
+## Medição
 
-Comece o roteiro com `init` e escreva um comando por linha. Tamanhos e endereços são expressos em bytes.
+Cada tempo é a mediana de seis execuções com relógio monotônico. O ganho de cada linha é calculado como `100 × (tempo normal − tempo com Huge Pages) / tempo normal`. Um valor negativo indica que a execução com Huge Pages demorou mais. A ordem dos modos alterna a cada rodada. A região física é solicitada por um mapeamento anônimo cujo comprimento é arredondado para um múltiplo do tamanho de THP. Os endereços e limites lógicos continuam em bytes, inclusive nos exemplos pequenos.
 
-| Comando | Efeito | Exemplo |
-|---|---|---|
-| `init <tamanho>` | Cria uma memória livre do tamanho indicado. Se já houver uma simulação, reinicia a memória, os IDs e o ponteiro do Next Fit. | `init 32` |
-| `alloc <tamanho> <algoritmo>` | Aloca um bloco contíguo usando `first`, `best`, `worst` ou `next` e atribui um ID ao bloco. | `alloc 8 next` |
-| `freeid <id>` | Libera o bloco com esse ID e une os espaços livres adjacentes. | `freeid 1` |
-| `freeaddr <endereço>` | Libera o bloco pelo **endereço inicial** e une os espaços livres adjacentes. Um endereço no interior do bloco gera erro. | `freeaddr 0` |
-| `show` | Exibe o mapa de memória, os blocos ativos e as estatísticas. | `show` |
-| `stats` | Exibe capacidade, bytes ocupados e livres, número de buracos, maior buraco e percentual de uso. | `stats` |
-| `defrag <modo>` | Compacta a memória preservando a ordem dos blocos. `init` deixa o **espaço livre no início**, `end` deixa o espaço livre no fim e `opt` escolhe a posição que minimiza os bytes movidos. | `defrag init` |
+O modo normal aplica `MADV_NOHUGEPAGE` e o modo THP aplica `MADV_HUGEPAGE`. Antes e depois da carga, o programa confere a cobertura da região em `/proc/self/smaps`. Se a cobertura inicial de THP for parcial, o programa solicita a promoção síncrona quando disponível na compilação e verifica a região por até mais dois segundos. A carga padrão pode reduzir a arena pela metade e reiniciar as seis rodadas de ambos os modos. Cada redução aparece no terminal. Os roteiros preservam a capacidade definida por `init`. Se a cobertura exigida continuar indisponível, o diagnóstico informa a quantidade observada em KiB e a comparação é encerrada.
 
-## Usar a interface visual
+| Etapa | Intervalo medido por rodada |
+| --- | --- |
+| Inicial | Mapeamento da arena, configuração da política de páginas, primeiro toque em toda a região e preparação dos metadados. Inclui a promoção explícita e a espera por THP quando necessárias. |
+| Execução | Operações do roteiro ou da carga padrão, incluindo escrita e movimentação de blocos. |
+| Total | Soma do tempo inicial e do tempo de execução na mesma rodada. A mediana é calculada depois dessa soma e pode diferir da soma das medianas exibidas. |
 
-Abra `memsim-visual`, clique em **Abrir roteiro…** e selecione `examples/next-fit.cmd`. A prévia começa no passo 0 de 7. Ao clicar em **Avançar**, o primeiro comando (`init 32`) cria um único buraco. No painel **Passo atual**, entre o mapa e a tabela, devem aparecer 0 B ocupados, 32 B livres, 1 buraco, maior buraco de 32 B e uso de 0.00%.
+Leitura do roteiro, consultas a `/proc/self/smaps`, validação final dos dados e liberação do mapeamento ficam fora das três medidas.
 
-O roteiro usa um comando por linha. Linhas em branco e comentários iniciados por `#` são ignorados nos dois modos. A CLI executa `show` e `stats`; a janela já atualiza mapa e estatísticas a cada passo. **Voltar** restaura o estado anterior, inclusive IDs e ponteiro. **Reiniciar** retorna ao passo 0. **Reproduzir** aceita intervalos como `0,5` ou `0.5` segundo. A reprodução para no fim, ao clicar em **Pausar** ou ao navegar manualmente.
+O código principal está em `src/`. A versão anterior em C++ e Qt está em `legacy/`.
